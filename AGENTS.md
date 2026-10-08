@@ -17,32 +17,34 @@ If the user did not provide them, ask the user for their SprutHub IP and local p
 Once you have the host and token, execute:
 
 ```bash
-uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli install --host <HOST> --token <TOKEN>
+uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl install --host <HOST> --token <TOKEN>
 ```
 
 *(Add `--mcp` if the user also requested MCP integration for Claude Desktop or Cursor).*
 
 ### What the installer does automatically:
-- Saves credentials to `~/.config/spruthub/config.json` with permissions `600`.
+- Saves credentials to `~/.config/spruthubctl/config.json` with permissions `600` (and syncs to `~/.config/spruthub/`).
 - Installs the Agent Skill to `~/.gemini/config/skills/spruthub/SKILL.md` (Antigravity) and `~/.claude/skills/spruthub/SKILL.md` (Claude Code).
 - Verifies live connectivity with the SprutHub controller.
 - (Optional) Registers the MCP server in Claude Desktop and Cursor.
 
 ## 🛠️ Everyday Smart Home Control (On-Demand CLI)
 
-After installation, interact with SprutHub on-demand via `spruthub-cli` (fast, 0 background daemon RAM):
+After installation, interact with SprutHub on-demand via `spruthubctl` (fast, 0 background daemon RAM):
 
 ```bash
-uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli <command> [args]
+uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl <command> [args]
 ```
 
+*(Alias `sprut` is also available when installed locally).*
+
 ### Essential Commands:
-- **Dashboard overview**: `spruthub-cli summary`
-- **List rooms & current sensors**: `spruthub-cli rooms`
-- **List devices in room**: `spruthub-cli devices --room <room_id>`
-- **Find device by name**: `spruthub-cli devices --search "люстра"`
-- **Turn ON/OFF switch/light/outlet**: `spruthub-cli switch <accessory_id> on` / `off`
-- **Set characteristic**: `spruthub-cli set <aId> <sId> <cId> <value>`
-- **Telemetry history**: `spruthub-cli history <aId> <cId> --days 7`
-- **Scenarios**: `spruthub-cli scenarios` / `spruthub-cli scenario run <idx>`
-- **Logs**: `spruthub-cli logs --count 50`
+- **Dashboard overview**: `spruthubctl summary`
+- **List rooms & current sensors**: `spruthubctl rooms`
+- **List devices in room**: `spruthubctl devices --room <room_id>`
+- **Find device by name**: `spruthubctl devices --search "люстра"`
+- **Turn ON/OFF switch/light/outlet**: `spruthubctl switch <accessory_id> on` / `off`
+- **Set characteristic**: `spruthubctl set <aId> <sId> <cId> <value>`
+- **Telemetry history**: `spruthubctl history <aId> <cId> --days 7`
+- **Scenarios**: `spruthubctl scenarios` / `spruthubctl scenario run <idx>`
+- **Logs**: `spruthubctl logs --count 50`

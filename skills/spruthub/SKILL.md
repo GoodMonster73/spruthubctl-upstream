@@ -3,26 +3,26 @@ name: spruthub
 description: Control and monitor SprutHub smart home (lights, switches, rooms, sensors, temperature, history, scenarios, logs, catalog) on-demand via lightweight CLI without background daemon overhead.
 ---
 
-# SprutHub Smart Home Skill
+# SprutHub Smart Home Skill (SprutHubCTL)
 
 Use this skill whenever the user asks to inspect, monitor, or control devices in their **SprutHub** smart home (e.g. "включи свет в спальне", "какая температура в кабинете", "история разницы напряжений за неделю", "запусти сценарий вечер", "создай комнату", "покажи логи").
 
 ## Execution Mode
 
-Always execute commands via `uvx` (or local `spruthub-cli`) using `spruthub-cli`. This executes on-demand without keeping any background daemon or eating RAM.
+Always execute commands via `uvx` (or local `spruthubctl` / `sprut`) using `spruthubctl`. This executes on-demand without keeping any background daemon or eating RAM.
 
 ### Command Format & Session-First Refresh Policy
 
 1. **Первый запуск в диалоговой сессии (ОБЯЗАТЕЛЬНО):**
-   При **САМОМ ПЕРВОМ** вызове `spruthub-cli` в рамках текущей сессии ВСЕГДА используй флаг `--refresh`, чтобы гарантированно подтянуть актуальный код с GitHub:
+   При **САМОМ ПЕРВОМ** вызове `spruthubctl` в рамках текущей сессии ВСЕГДА используй флаг `--refresh`, чтобы гарантированно подтянуть актуальный код с GitHub:
    ```bash
-   uvx --refresh --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli <command> [args]
+   uvx --refresh --from git+https://github.com/pikerr/spruthubctl spruthubctl <command> [args]
    ```
 
 2. **Все последующие вызовы в этой же сессии:**
    Выполняй команду **БЕЗ** флага `--refresh`, работая из мгновенного локального кэша (~70-80 мс без обращения к сети):
    ```bash
-   uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli <command> [args]
+   uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl <command> [args]
    ```
 
 3. **Явный запрос пользователя:**
@@ -33,76 +33,76 @@ Always execute commands via `uvx` (or local `spruthub-cli`) using `spruthub-cli`
 
 ### 1. Hub Status & Rooms
 * **Comprehensive summary dashboard:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli summary`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl summary`
 * **Hub info:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli info`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl info`
 * **List all rooms (with sensor readings):**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli rooms`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl rooms`
 * **Create room:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli room create <name>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl room create <name>`
 * **Rename room:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli room rename <id_or_name> <new_name>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl room rename <id_or_name> <new_name>`
 * **Delete room:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli room delete <id_or_name> --yes`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl room delete <id_or_name> --yes`
 
 ### 2. Finding & Inspecting Devices
 * **List controllable devices in a specific room:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli devices --room <room_id>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl devices --room <room_id>`
 * **Search devices by name:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli devices --search "свет"`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl devices --search "свет"`
 * **Inspect full device characteristics:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli device <accessory_id>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl device <accessory_id>`
 
 ### 3. Historical Telemetry & Sensors
 * **List available characteristics for device:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli history <accessory_id>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl history <accessory_id>`
 * **Get history for last 7 days:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli history <accessory_id> <name_or_cId> --days 7`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl history <accessory_id> <name_or_cId> --days 7`
 * **Get history for last 24 hours:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli history <accessory_id> <name_or_cId> --hours 24`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl history <accessory_id> <name_or_cId> --hours 24`
 
 ### 4. Scenarios & Automations
 * **List scenarios:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli scenarios`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl scenarios`
 * **Run scenario:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli scenario run <name_or_index>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl scenario run <name_or_index>`
 
 ### 5. Diagnostics, Logs & Extensions
 * **View recent logs:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli logs --count 50`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl logs --count 50`
 * **Filter logs by error or keyword:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli logs --level ERROR --search "zigbee"`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl logs --level ERROR --search "zigbee"`
 * **List extensions and protocols:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli extensions`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl extensions`
 * **Restart hub controller:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli restart --yes`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl restart --yes`
 
 ### 6. Templates & Device Catalog
 * **Search catalog templates:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli catalog list --search "Aubess"`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl catalog list --search "Aubess"`
 * **Inspect device template:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli catalog get <model_or_file>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl catalog get <model_or_file>`
 
 ### 7. Controlling Switches, Lights & Outlets
 * **Turn ON:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli switch <accessory_id> on`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl switch <accessory_id> on`
 * **Turn OFF:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli switch <accessory_id> off`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl switch <accessory_id> off`
 
 ### 8. Setting Characteristics (Brightness, Target Temp, Modes)
 * **Set specific value:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli set <accessory_id> <service_id> <characteristic_id> <value>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl set <accessory_id> <service_id> <characteristic_id> <value>`
 
 ### 9. Setup & Installation
 * **Install or update credentials & skills:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli install --host <host> --token <token>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl install --host <host> --token <token>`
 * **Register MCP in Claude Desktop / Cursor:**
-  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli install-mcp --host <host> --token <token>`
+  `uvx --from git+https://github.com/pikerr/spruthubctl spruthubctl install-mcp --host <host> --token <token>`
 
 ## Guidelines for the Agent
-1. If the user asks about a room (e.g., "что включено в кабинете?"), run `spruthub-cli rooms` to get the `room_id`, then `spruthub-cli devices --room <id>` to see the exact state.
-2. If turning a switch on/off, use `spruthub-cli switch <id> on/off`. It automatically detects the correct Switch/Lightbulb/Outlet service without needing `sId` or `cId`.
-3. If the user asks to install or configure SprutHub, run `spruthub-cli install --host <host> --token <token>`. If host or token are missing, ask the user for them.
+1. If the user asks about a room (e.g., "что включено в кабинете?"), run `spruthubctl rooms` to get the `room_id`, then `spruthubctl devices --room <id>` to see the exact state.
+2. If turning a switch on/off, use `spruthubctl switch <id> on/off`. It automatically detects the correct Switch/Lightbulb/Outlet service without needing `sId` or `cId`.
+3. If the user asks to install or configure SprutHub, run `spruthubctl install --host <host> --token <token>`. If host or token are missing, ask the user for them.
 4. Never delete user rooms or devices without explicit confirmation.
 5. Provide a clear, concise confirmation to the user in Russian.
 6. Strictly adhere to the **Session-First Refresh Policy**: the very first invocation in a conversation uses `--refresh`, while all subsequent commands in the same conversation omit `--refresh` for sub-100ms instant execution.

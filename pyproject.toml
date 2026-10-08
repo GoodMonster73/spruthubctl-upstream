@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "spruthub-mcp"
+name = "spruthubctl"
 version = "0.1.0"
-description = "High-level semantic Model Context Protocol (MCP) server for SprutHub smart home"
+description = "High-level semantic CLI and MCP integration for SprutHub smart home"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -22,8 +22,10 @@ mcp = [
 ]
 
 [project.scripts]
-spruthub-mcp = "server:main"
+spruthubctl = "cli:main"
+sprut = "cli:main"
 spruthub-cli = "cli:main"
+spruthub-mcp = "server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["."]

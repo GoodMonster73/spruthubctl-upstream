@@ -823,7 +823,7 @@ wheels = [
 ]
 
 [[package]]
-name = "spruthub-mcp"
+name = "spruthubctl"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

@@ -48,34 +48,45 @@ def load_config() -> dict[str, Any]:
         except Exception as e:
             logger.debug(f"Failed to load {local_cfg}: {e}")
 
-    # 2. Check XDG / system config (~/.config/spruthub/config.json or %APPDATA%/spruthub/config.json)
+    # 2. Check XDG / system config (~/.config/spruthubctl/config.json or ~/.config/spruthub/config.json)
+    sys_cfgs: list[Path] = []
     if os.name == "nt":
         appdata = os.environ.get("APPDATA")
-        sys_cfg = Path(appdata) / "spruthub" / "config.json" if appdata else None
+        if appdata:
+            sys_cfgs.extend([
+                Path(appdata) / "spruthubctl" / "config.json",
+                Path(appdata) / "spruthub" / "config.json",
+            ])
     else:
         xdg_home = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
-        sys_cfg = Path(xdg_home) / "spruthub" / "config.json"
+        sys_cfgs.extend([
+            Path(xdg_home) / "spruthubctl" / "config.json",
+            Path(xdg_home) / "spruthub" / "config.json",
+        ])
 
-    if sys_cfg and sys_cfg.exists():
-        try:
-            with open(sys_cfg, "r", encoding="utf-8") as f:
-                for k, v in json.load(f).items():
-                    if k not in config:
-                        config[k] = v
-        except Exception as e:
-            logger.debug(f"Failed to load {sys_cfg}: {e}")
+    for sys_cfg in sys_cfgs:
+        if sys_cfg.exists():
+            try:
+                with open(sys_cfg, "r", encoding="utf-8") as f:
+                    for k, v in json.load(f).items():
+                        if k not in config:
+                            config[k] = v
+                break
+            except Exception as e:
+                logger.debug(f"Failed to load {sys_cfg}: {e}")
 
-    # 3. Environment variables have the highest priority
-    if os.environ.get("SPRUTHUB_HOST"):
-        config["host"] = os.environ["SPRUTHUB_HOST"]
-    if os.environ.get("SPRUTHUB_IP"):
-        config["host"] = os.environ["SPRUTHUB_IP"]
-    if os.environ.get("SPRUTHUB_WS_URL"):
-        config["ws_url"] = os.environ["SPRUTHUB_WS_URL"]
-    if os.environ.get("SPRUTHUB_TOKEN"):
-        config["token"] = os.environ["SPRUTHUB_TOKEN"]
-    if os.environ.get("SPRUTHUB_SERIAL"):
-        config["serial"] = os.environ["SPRUTHUB_SERIAL"]
+    # 3. Environment variables have the highest priority (SPRUTHUBCTL_* and SPRUTHUB_*)
+    for prefix in ("SPRUTHUBCTL_", "SPRUTHUB_"):
+        if os.environ.get(f"{prefix}HOST"):
+            config["host"] = os.environ[f"{prefix}HOST"]
+        if os.environ.get(f"{prefix}IP"):
+            config["host"] = os.environ[f"{prefix}IP"]
+        if os.environ.get(f"{prefix}WS_URL"):
+            config["ws_url"] = os.environ[f"{prefix}WS_URL"]
+        if os.environ.get(f"{prefix}TOKEN"):
+            config["token"] = os.environ[f"{prefix}TOKEN"]
+        if os.environ.get(f"{prefix}SERIAL"):
+            config["serial"] = os.environ[f"{prefix}SERIAL"]
 
     # Determine and normalize final ws_url
     raw_host = config.get("host") or config.get("ip") or config.get("ws_url") or "127.0.0.1"
