@@ -827,16 +827,21 @@ name = "spruthub-mcp"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "mcp" },
     { name = "websockets", version = "16.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "websockets", version = "17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 
+[package.optional-dependencies]
+mcp = [
+    { name = "mcp" },
+]
+
 [package.metadata]
 requires-dist = [
-    { name = "mcp", specifier = ">=1.0.0" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.0.0" },
     { name = "websockets", specifier = ">=12.0" },
 ]
+provides-extras = ["mcp"]
 
 [[package]]
 name = "sse-starlette"

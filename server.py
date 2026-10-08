@@ -9,7 +9,17 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
-from mcp.server.mcpserver import MCPServer
+try:
+    from mcp.server.mcpserver import MCPServer
+except ImportError:
+    print(
+        "Error: 'mcp' package is required to run the MCP server daemon.\n"
+        "Run via: uvx --from git+https://github.com/pikerr/spruthub-mcp[mcp] spruthub-mcp\n"
+        "Or install dependencies with: uv pip install '.[mcp]' (or pip install 'spruthub-mcp[mcp]')",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
 from spruthub_client import SprutHubClient, load_config
 
 # Configure logging to stderr (stdio is reserved for JSON-RPC MCP messages)

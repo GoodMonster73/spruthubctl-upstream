@@ -93,9 +93,16 @@ Always execute commands via `uvx` (or local `spruthub-cli`) using `spruthub-cli`
 * **Set specific value:**
   `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli set <accessory_id> <service_id> <characteristic_id> <value>`
 
+### 9. Setup & Installation
+* **Install or update credentials & skills:**
+  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli install --host <host> --token <token>`
+* **Register MCP in Claude Desktop / Cursor:**
+  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli install-mcp --host <host> --token <token>`
+
 ## Guidelines for the Agent
 1. If the user asks about a room (e.g., "что включено в кабинете?"), run `spruthub-cli rooms` to get the `room_id`, then `spruthub-cli devices --room <id>` to see the exact state.
 2. If turning a switch on/off, use `spruthub-cli switch <id> on/off`. It automatically detects the correct Switch/Lightbulb/Outlet service without needing `sId` or `cId`.
-3. Never delete user rooms or devices without explicit confirmation.
-4. Provide a clear, concise confirmation to the user in Russian.
-5. Strictly adhere to the **Session-First Refresh Policy**: the very first invocation in a conversation uses `--refresh`, while all subsequent commands in the same conversation omit `--refresh` for sub-100ms instant execution.
+3. If the user asks to install or configure SprutHub, run `spruthub-cli install --host <host> --token <token>`. If host or token are missing, ask the user for them.
+4. Never delete user rooms or devices without explicit confirmation.
+5. Provide a clear, concise confirmation to the user in Russian.
+6. Strictly adhere to the **Session-First Refresh Policy**: the very first invocation in a conversation uses `--refresh`, while all subsequent commands in the same conversation omit `--refresh` for sub-100ms instant execution.

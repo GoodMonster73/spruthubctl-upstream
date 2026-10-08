@@ -1038,11 +1038,19 @@ uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli <command> [ar
 * **Set specific value:**
   `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli set <accessory_id> <service_id> <characteristic_id> <value>`
 
+### 9. Setup & Installation
+* **Install or update credentials & skills:**
+  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli install --host <host> --token <token>`
+* **Register MCP in Claude Desktop / Cursor:**
+  `uvx --from git+https://github.com/pikerr/spruthub-mcp spruthub-cli install-mcp --host <host> --token <token>`
+
 ## Guidelines for the Agent
 1. If the user asks about a room (e.g., "что включено в кабинете?"), run `spruthub-cli rooms` to get the `room_id`, then `spruthub-cli devices --room <id>` to see the exact state.
 2. If turning a switch on/off, use `spruthub-cli switch <id> on/off`. It automatically detects the correct Switch/Lightbulb/Outlet service without needing `sId` or `cId`.
-3. Never delete user rooms or devices without explicit confirmation.
-4. Provide a clear, concise confirmation to the user in Russian.
+3. If the user asks to install or configure SprutHub, run `spruthub-cli install --host <host> --token <token>`. If host or token are missing, ask the user for them.
+4. Never delete user rooms or devices without explicit confirmation.
+5. Provide a clear, concise confirmation to the user in Russian.
+6. Strictly adhere to the **Session-First Refresh Policy**: the very first invocation in a conversation uses `--refresh`, while all subsequent commands in the same conversation omit `--refresh` for sub-100ms instant execution.
 """
 
 
@@ -1050,22 +1058,47 @@ async def cmd_install(args: argparse.Namespace) -> None:
     host = args.host
     token = args.token
 
-    # Load existing config if available
+    # Load existing config if available (without relying on fallback localhost ws_url)
     config = load_config()
+    raw_cfg_host = config.get("host") or config.get("ip")
+    if not raw_cfg_host and config.get("ws_url"):
+        ws = config["ws_url"]
+        if ws != "ws://127.0.0.1/spruthub":
+            import urllib.parse
+            parsed = urllib.parse.urlparse(ws)
+            raw_cfg_host = parsed.hostname or ws
+
+    existing_host = raw_cfg_host if raw_cfg_host not in ("127.0.0.1", "localhost") else None
+    existing_token = config.get("token")
+
     if not host:
-        host = config.get("host") or config.get("ws_url")
+        if sys.stdin.isatty():
+            prompt = f"SprutHub IP or host [{existing_host}]: " if existing_host else "SprutHub IP or host (e.g. 192.168.1.100): "
+            user_input = input(prompt).strip()
+            host = user_input or existing_host
+        else:
+            host = existing_host
+
     if not token:
-        token = config.get("token")
+        if sys.stdin.isatty():
+            token_prompt = "SprutHub local password / token [keep existing]: " if existing_token else "SprutHub local password / token: "
+            user_input = input(token_prompt).strip()
+            token = user_input or existing_token
+        else:
+            token = existing_token
 
     if not host or not token:
-        print("Please configure SprutHub connection:")
+        missing = []
         if not host:
-            host = input("SprutHub IP or host (e.g. 192.168.1.100): ").strip()
+            missing.append("--host <IP>")
         if not token:
-            token = input("SprutHub local password / token: ").strip()
-
-    if not host or not token:
-        print("Error: Both host and token are required.", file=sys.stderr)
+            missing.append("--token <TOKEN>")
+        print(
+            f"Error: Missing required connection parameters: {', '.join(missing)}.\n"
+            f"Usage: spruthub-cli install --host 192.168.1.100 --token YOUR_TOKEN [--mcp]\n"
+            f"Or run interactively in an interactive terminal.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     # Save XDG config
@@ -1186,7 +1219,7 @@ def register_mcp_server(config_path: Path, host: str, token: str, client_name: s
         "command": "uvx",
         "args": [
             "--from",
-            "git+https://github.com/pikerr/spruthub-mcp",
+            "git+https://github.com/pikerr/spruthub-mcp[mcp]",
             "spruthub-mcp"
         ],
         "env": {
@@ -1203,17 +1236,48 @@ def register_mcp_server(config_path: Path, host: str, token: str, client_name: s
 
 async def cmd_install_mcp(args: argparse.Namespace) -> None:
     config = load_config()
-    host = args.host or config.get("host") or config.get("ws_url")
-    token = args.token or config.get("token")
+    raw_cfg_host = config.get("host") or config.get("ip")
+    if not raw_cfg_host and config.get("ws_url"):
+        ws = config["ws_url"]
+        if ws != "ws://127.0.0.1/spruthub":
+            import urllib.parse
+            parsed = urllib.parse.urlparse(ws)
+            raw_cfg_host = parsed.hostname or ws
+
+    existing_host = raw_cfg_host if raw_cfg_host not in ("127.0.0.1", "localhost") else None
+    existing_token = config.get("token")
+
+    host = args.host
+    token = args.token
+
+    if not host:
+        if sys.stdin.isatty():
+            prompt = f"SprutHub IP or host [{existing_host}]: " if existing_host else "SprutHub IP or host (e.g. 192.168.1.100): "
+            user_input = input(prompt).strip()
+            host = user_input or existing_host
+        else:
+            host = existing_host
+
+    if not token:
+        if sys.stdin.isatty():
+            token_prompt = "SprutHub local password / token [keep existing]: " if existing_token else "SprutHub local password / token: "
+            user_input = input(token_prompt).strip()
+            token = user_input or existing_token
+        else:
+            token = existing_token
 
     if not host or not token:
+        missing = []
         if not host:
-            host = input("SprutHub IP or host (e.g. 192.168.1.100): ").strip()
+            missing.append("--host <IP>")
         if not token:
-            token = input("SprutHub local password / token: ").strip()
-
-    if not host or not token:
-        print("Error: Both host and token are required.", file=sys.stderr)
+            missing.append("--token <TOKEN>")
+        print(
+            f"Error: Missing required connection parameters: {', '.join(missing)}.\n"
+            f"Usage: spruthub-cli install-mcp --host 192.168.1.100 --token YOUR_TOKEN [--client claude|cursor|all]\n"
+            f"Or run interactively in an interactive terminal.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     claude_cfg = get_claude_desktop_config_path()
